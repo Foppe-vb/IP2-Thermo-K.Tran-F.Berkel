@@ -12,8 +12,8 @@ De basis van een goede computer simulatie ligt, net als bij het oplossen van een
 Als startopdracht modelleren we twee fietsers. Doorloop de bovenstaande drie stappen. 
 ```
 
+<!-- #region -->
 
-jhhfdhfhfhfhfhfhfhfhf
 
 ## Numerieke modellen
 Om een simulatie te maken, splitsen we het volledige proces op in kleine stappen met een vaste (tijd)interval, zoals in onderstaande figuur. Elk stapje krijgt een nummer, van $0$ tot $N$. We gebruiken de letter $i$ om naar een specifieke stap te verwijzen.
@@ -30,6 +30,7 @@ Het gehele proces wordt opgebroken in kleine stukken: tijdsdiscretisatie.
 Wellicht heb je bovenstaande al eens gezien met het programma Coach. Anders dan bij Coach moeten we expliciet de waarden opslaan in een array. Omdat het steeds aanmaken van een nieuwe cel in een array veel rekentijd kost, is het handiger om eerst arrays te maken met waarde 0.
 
 We nemen als voorbeeld twee fietsers, waarbij de fietser 1 een eenparige beweging uitvoert en fietser 2 een eenparig versnelde beweging:
+<!-- #endregion -->
 
 ```python
 import numpy as np
@@ -56,6 +57,7 @@ for i in range(0,N-1):
     
     x_2[i+1] = x_2[i] + v_2[i]*dt
     v_2[i+1] = v_2[i] + a_2*dt
+print(x_1[40])
 
 # Plotten van de gegevens.    
 plt.figure()
@@ -63,9 +65,9 @@ plt.figure()
 plt.xlabel('$t$(s)')
 plt.ylabel('$x$(m)')
 
-plt.plot(t,x_1,'r.', markersize=1, label='fietser 1')
-plt.plot(t,x_2,'b.', markersize=1, label='fietser 2')
-
+plt.plot(t,x_1,'r.', markersize=5, label='fietser 1')
+plt.plot(t,x_2,'b.', markersize=5, label='fietser 2')
+plt.legend()
 plt.show()
 
 
@@ -133,7 +135,7 @@ print(this_particle)
 Nu we een object hebben, laten we eens kijken of we de eigenschappen van het object kunnen opvragen:
 
 ```python
-print("Massa van het deeltje " + str(this_particle.m) + " kg")
+print("Massa van het deeltje "+ str(this_particle.m) +" kg")
 print("Huidige positie is " + str(this_particle.r))
 
 # oproepen van de functie 'update_position' met dt = 1.0 seconde
