@@ -37,7 +37,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # Beginwaarden
-dt = 0.25                  #s
+dt = 1                  #s
 t_e = 10                   #s
 N = int(t_e/dt)+1
 t = np.arange(0,t_e+dt,dt) #s
@@ -57,7 +57,8 @@ for i in range(0,N-1):
     
     x_2[i+1] = x_2[i] + v_2[i]*dt
     v_2[i+1] = v_2[i] + a_2*dt
-print(x_1[40])
+print(x_1[10])
+print(x_2[10])
 
 # Plotten van de gegevens.    
 plt.figure()
@@ -81,6 +82,9 @@ Maak het tijdsinterval $dt$ groter en vergelijk de afgelegde weg in de tien seco
 
 
 <!-- Jouw antwoord hier  -->
+
+
+Als je de dt groter maakt, dan wordt de afgelegde weg x_2 kleiner. Dat is logisch want de snelheid die gepakt wordt in het deel van $v_i$ * dt is de snelheid aan het begin van die dt. Als je dus dt groter maakt, zal er voor langere tijd een kleinere snelheid worden gepaakt waardoor de toename van x kleiner wordt.
 
 ```python
 %reset -f  #clears memory as we don't need it further down 
@@ -167,7 +171,7 @@ Dat zou eenvoudig moeten kunnen als het gaat om dezelfde deeltjes (zelfde massa,
 ```python
 particle_array = []
 
-for start_x in range(4):
+for start_x in range(6):
     particle_array.append(ParticleClass(m=1.0, v=[2.0, 0], r=[start_x, 0.0],R=1.0))
 
 print("Hoe het array eruit ziet volgens python: " + str(particle_array))
@@ -181,6 +185,9 @@ print("Hoe een eigenschap (in dit geval: 'r') van het element van het array erui
 Gegeven bovenstaande particles die je hebt aangemaakt, hoe zien de posities er dan uit van die deeltjes?
 Voorspel en controleer vervolgens met onderstaande code.
 ```
+
+
+De deeltjes zullen verschillende start posities hebben maar allemaal een $r[1]$ van 0.
 
 ```python
 import numpy as np
@@ -232,6 +239,25 @@ En als je wilt gaan voor een uitdaging:
 
 ```python
 ### YOUR CODE HERE ###
+import matplotlib.pyplot as plt
+tiendeeltjes= []
+for startx in range(10):
+    tiendeeltjes.append(ParticleClass(m=1.0, v=[0,np.random.uniform(-5,5)], r=[startx, 0.0],R=1.0))
+
+for deeltje in tiendeeltjes:
+    startpositie=[deeltje.r[1]]
+
+print(tiendeeltjes[0].r)
+for particle, particle_object in enumerate(tiendeeltjes):
+    particle_object.update_position(1.0)
+print(tiendeeltjes[0].r)  
+
+plt.figure()
+for deeltje in tiendeeltjes:
+    plt.plot(deeltje.r[0],startpositie,'k.')
+for deeltje in tiendeeltjes:
+    plt.plot(deeltje.r[0],deeltje.r[1],'b.')
+plt.show
 ```
 
 Onze simulaties worden snel “zwaar”. Er moeten veel berekeningen gedaan worden en dat kost nu eenmaal tijd. Nu is het wel zo dat sommige berekeningen meer tijd kosten dan anderen. Om te kijken of een stukje code geoptimaliseerd kan worden, moeten we een timer maken. Dat kan met onderstaande code:
@@ -249,9 +275,25 @@ for i in range(N):
     array = np.append(array,np.random.rand(1))
 
 eind = time.time()
-lengte = eind - start
+lengte1 = eind - start
 
-print("Dit kostte ", lengte, "seconde!")
+print("Dit kostte ", lengte1, "seconde!")
+```
+
+```python
+import time
+import numpy as np
+
+start = time.time()
+
+array = np.array([np.random.rand(100000)])
+
+
+eind = time.time()
+lengte2 = eind - start
+
+print("Dit kostte ", lengte2, "seconde!")
+verschil=lengte1-lengte2
 ```
 
 Idealiter draaien we de bovenstaande code een aantal keer zodat we een goede schatting hebben van de rekentijd.
@@ -270,11 +312,11 @@ Met de MyST extentie in jupyterlab kun je gebruik maken van [eval](https://mystm
 ```
 
 ```{solution} ex-intro-3
-De runtime is {eval}`<naam variabele>` korter.
+De runtime is {eval}`verschil` korter.
 ```
 
 ```python
-
+print(lengte1-lengte2)
 ```
 
 ## Aan de slag met deeltjes
@@ -434,8 +476,10 @@ Controleer je eigen antwoord door de functie hierboven even te vervangen door de
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-### YOUR CODE HERE ###
-    return dot,         
+    if particle.r[0]==10:
+        particle.r[0]=-10
+    return dot,  
+    
 ```
 
 ```{exercise} Harde wanden
@@ -450,7 +494,10 @@ Test wederom je code door de vernieuwde functie hierboven te plakken.
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-### YOUR CODE HERE ###
+    if particle.r[0]==10:
+        particle.v[0]=particle.v[0]*-1
+    if particle.r[0]==-10:
+        particle.v[0]=particle.v[0]*-1
     return dot,
 ```
 
@@ -465,7 +512,7 @@ Verander nu de code zodanig dat de beginsnelheid gegeven wordt door $\vec{v}=5\h
 dt = 0.1         # time step
 num_steps = 500  # number of time steps
 
-### YOUR CODE HERE ###
+particle = ParticleClass(m=1.0, v=[5.0, 3.0], r=[0.0, 0.0], R=1.0)
 
 # Create the figure and axis
 fig, ax = plt.subplots()
@@ -488,7 +535,14 @@ def init():
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-    ### YOUR CODE HERE ###
+    if particle.r[0]==10-0.5*particle.R:
+        particle.v[0]=particle.v[0]*-1
+    if particle.r[0]==-10+0.5*particle.R:
+        particle.v[0]=particle.v[0]*-1
+    if particle.r[1]>=10-0.5*particle.R:
+        particle.v[1]=particle.v[1]*-1
+    if particle.r[1]<=-10+0.5*particle.R:
+        particle.v[1]=particle.v[1]*-1
     return dot,
 
 # Create animation
@@ -531,11 +585,24 @@ class ParticleClass:
 
 ```python
 
+# Maken van de class met versnelling
+class ParticleClass2:
+    def __init__(self, m, v, r, R):
+        self.m = m                         # mass of the particle
+        self.v = np.array(v, dtype=float)  # velocity vector
+        self.r = np.array(r, dtype=float)  # position vector
+        self.R = R                         # radius of the particle
+
+    def update_position(self):
+        self.r += self.v * dt
+    
+    def update_velocity(self, a):
+        self.v += a*dt
 # Simulation parameters
 dt = 0.1         # time step
 num_steps = 500  # number of time steps
-particle = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0],R=1.0)  
-### YOUR CODE HERE ###
+particle = ParticleClass2(m=1.0, v=[5.0, 0], r=[0.0, 0.0],R=1.0)  
+a=9.81
 # Create the figure and axis
 fig, ax = plt.subplots()
 ax.set_xlim(-10, 10)
@@ -560,6 +627,14 @@ def update(frame):
     
     dot.set_data([particle.r[0]], [particle.r[1]])
     ### YOUR CODE HERE ###
+    if particle.r[0]==10-0.5*particle.R:
+        particle.v[0]=particle.v[0]*-1
+    if particle.r[0]==-10+0.5*particle.R:
+        particle.v[0]=particle.v[0]*-1
+    if particle.r[1]>=10-0.5*particle.R:
+        particle.v[1]=particle.v[1]*-1
+    if particle.r[1]<=-10+0.5*particle.R:
+        particle.v[1]=particle.v[1]*-1
     return dot,
 
 # Create animation
